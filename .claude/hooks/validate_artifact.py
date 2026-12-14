@@ -30,7 +30,7 @@ def main() -> int:
     if norm not in REQUIRED_HEADINGS or not os.path.exists(norm):
         return 0
 
-    text = open(norm, encoding="utf-8").read()
+    text = open(norm, encoding="utf-8-sig").read()
     missing = [h for h in REQUIRED_HEADINGS[norm] if h not in text]
     if not text.startswith("---") or "stage:" not in text or "status:" not in text:
         missing.insert(0, "YAML front matter (stage/status)")
@@ -44,3 +44,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
