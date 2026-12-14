@@ -1,0 +1,103 @@
+{
+  "version": 2,
+  "activeProfile": "default",
+  "profiles": {},
+  "codemieAssistants": [
+    {
+      "id": "6e27e1cd-5f1e-4552-8ac1-510b1da41ca1",
+      "name": "IT-Portal-Mock-Data-Agent",
+      "slug": "it-portal-mock-data-agent",
+      "description": "Description: Generates deterministic, zero-PII synthetic asset and request datasets for local SQLite testing and QA.",
+      "project": "anuradha_solapure@epam.com",
+      "registeredAt": "2026-12-14T11:38:07.422Z",
+      "registrationMode": "agent",
+      "agentTargets": [
+        "claude"
+      ]
+    },
+    {
+      "id": "273f53df-6de3-49ab-8754-731d19c34076",
+      "name": "IT-Portal-Implementer",
+      "slug": "it-portal-implementer",
+      "description": "Description: Implements vertical slices in FastAPI, SQLite, and Jinja2 adhering to SOP-Asset-01 and team coding standards.",
+      "project": "anuradha_solapure@epam.com",
+      "registeredAt": "2026-12-14T11:38:07.425Z",
+      "registrationMode": "agent",
+      "agentTargets": [
+        "claude"
+      ]
+    },
+    {
+      "id": "256e846b-89cc-4634-8189-3ddbcaa2b247",
+      "name": "IT-Portal-Design-Reviewer",
+      "slug": "it-portal-design-reviewer",
+      "description": "Reviews architecture specs against SOP-Asset-01 guardrails, failure modes, and Jira IHD-13..16 coverage.",
+      "project": "anuradha_solapure@epam.com",
+      "registeredAt": "2026-12-14T11:38:07.427Z",
+      "registrationMode": "agent",
+      "agentTargets": [
+        "claude"
+      ]
+    },
+    {
+      "id": "9906c3d0-b883-467e-8f09-8fc2fecc8b8e",
+      "name": "IT-Portal-Sprint-Planner",
+      "slug": "it-portal-sprint-planner",
+      "description": "Breaks approved IT Asset Portal Jira stories (IHD-14, IHD-15, IHD-16) and Confluence technical design specs (Page 655444) into a concise, token-efficient 3-slice sprint implementation plan enforcing SOP-Asset-01 compliance gating, opaque AST-xxx/REQ-xxx IDs, and zero-PII guardrails.",
+      "project": "anuradha_solapure@epam.com",
+      "registeredAt": "2026-12-14T11:38:07.429Z",
+      "registrationMode": "agent",
+      "agentTargets": [
+        "claude"
+      ]
+    },
+    {
+      "id": "2945a55b-1ef5-4b48-8c59-c774eea9e20b",
+      "name": "IT-Portal-BA-Analyst",
+      "slug": "it-portal-ba-analyst",
+      "description": "Senior Business Analyst assistant that analyzes the v0.1 IT Asset Portal starter for SOP-Asset-01 gaps and drafts Epics and User Stories with Gherkin acceptance criteria for Jira project IHD after human approval.",
+      "project": "anuradha_solapure@epam.com",
+      "registeredAt": "2026-12-14T11:38:07.430Z",
+      "registrationMode": "agent",
+      "agentTargets": [
+        "claude"
+      ]
+    },
+    {
+      "id": "f765ca7a-2c16-4ebb-b1c2-0639d5a09641",
+      "name": "IT-Portal-Solution-Architect",
+      "slug": "it-portal-solution-architect",
+      "description": "Solution Architect assistant that translates approved Jira IHD stories into an FRD, HLD, LLD, ASCII architecture diagram, and UI wireframes, publishing them to Confluence Page 589825 upon human sign-off.",
+      "project": "anuradha_solapure@epam.com",
+      "registeredAt": "2026-12-14T11:38:07.431Z",
+      "registrationMode": "agent",
+      "agentTargets": [
+        "claude"
+      ]
+    },
+    {
+      "id": "986e4866-4d3b-4e95-bc4d-8763c0b2c868",
+      "name": "IT-Portal-QA-And-Review-Lead",
+      "slug": "it-portal-qa-and-review-lead",
+      "description": "QA and Code Review Lead assistant that audits code diffs and Playwright E2E test results against the approved FRD/LLD and SOP-Asset-01 guardrails before logging reports to Jira IHD and Confluence Page 589825.",
+      "project": "anuradha_solapure@epam.com",
+      "registeredAt": "2026-12-14T11:38:07.432Z",
+      "registrationMode": "agent",
+      "agentTargets": [
+        "claude"
+      ]
+    },
+    {
+      "id": "1364921e-affc-4a0b-a5eb-8fe8ea4fb2f3",
+      "name": "IT-Portal-PR-Publisher",
+      "slug": "it-portal-pr-publisher",
+      "description": "Drafts merge-ready PR descriptions, changelogs, and Confluence release sync summaries without auto-merging.",
+      "project": "anuradha_solapure@epam.com",
+      "registeredAt": "2026-12-14T11:38:07.433Z",
+      "registrationMode": "agent",
+      "agentTargets": [
+        "claude"
+      ]
+    }
+  ]
+}

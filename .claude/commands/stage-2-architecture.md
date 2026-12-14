@@ -1,0 +1,1 @@
+﻿Invoke `@it-portal-solution-architect` using `architecture-doc` and `sop-asset-01-guardrails` to draft or verify `docs/sdlc/02-architecture.md` (`status: Draft`) after `01-requirements.md` is Approved.

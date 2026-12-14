@@ -33,3 +33,8 @@
 - Never scan `.venv/`, `__pycache__/`, or `*.db` files.
 - Never print full file contents after edits; report a 3-line summary of
   changed files/endpoints only.
+
+## 8-Stage Agentic SDLC Control Plane (5-Dev Team)
+- **CodeMie Bridge:** All 8 SDLC assistants live in AI/Run CodeMie and sync to `.claude/agents/*.md` via `codemie setup assistants`.
+- **Settings & Hooks:** `.claude/settings.json` + `.github/hooks/hooks.json` (`pipeline_status.py`, `gate_check.py`, `validate_artifact.py`, `run_tests.py` -> `logs/hook-audit.log`). User overrides: copy `.claude/settings.local.example.json` to `~/.claude/settings.json`.
+- **Commands, Rules & Skills:** `/stage-1-requirements` .. `/stage-8-pr` backed by `.claude/skills/`, `.claude/rules/`, and personal skill `~/.claude/skills/my-dev-workflow/SKILL.md`.
