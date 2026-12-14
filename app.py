@@ -9,7 +9,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, ConfigDict, Field
 
 import db
-from pii_guard import PII_ERROR_CODE, body_contains_pii
+from pii_guard import PII_ERROR_CODE, body_contains_pii, contains_pii
 
 ASSET_ID_RE = re.compile(r"^AST-\d{3,}$")
 REQUEST_ID_RE = re.compile(r"^REQ-\d{3,}$")
@@ -123,6 +123,19 @@ def update_asset(asset_id: str, payload: AssetUpdate):
     if updated is None:
         raise HTTPException(status_code=404, detail="ASSET_NOT_FOUND")
     return updated
+
+
+@app.post("/api/assets/{asset_id}/retire")
+def retire_asset(asset_id: str, request: Request, payload: dict = Body(default={})):
+    """IHD-17: retire an Available asset. ID is validated before any DB access."""
+    if not ASSET_ID_RE.match(asset_id):
+        raise HTTPException(status_code=400, detail="INVALID_ASSET_ID")
+    # The middleware already rejects PII bodies; re-check here (defence in depth) and also
+    # scan query parameters. Payload values are never logged or persisted.
+    query = [{k: v} for k, v in request.query_params.multi_items()]  # keeps repeated keys
+    if (payload and contains_pii(payload)) or (query and contains_pii(query)):
+        raise HTTPException(status_code=400, detail=PII_ERROR_CODE)
+    return db.retire_asset(asset_id)
 
 
 @app.post("/api/requests", status_code=201)
