@@ -1,2 +1,4 @@
-# it-asset-portal
-IT Asset &amp; Software Access Portal (SOP-Asset-01) built via an AI-Assistant-driven SDLC pipeline with CodeMie, Claude Code CLI, and GitHub Copilot Agent Mode.
+# IT Asset & Ticket Portal (SOP-Asset-01)
+
+Baseline v0.1 starter service for the AI-Assistant-Driven SDLC Capstone.
+Manages hardware inventory, software license requests, SOP compliance holds, and automated documentation sync using opaque asset/request tags (`AST-xxx`, `REQ-xxx`, `IHD-xxx`).
