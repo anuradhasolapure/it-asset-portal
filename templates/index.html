@@ -155,8 +155,10 @@
     }
     const hint = {
       PII_DETECTED: "Remove personal data (emails, phone numbers, national IDs, names).",
-      INVALID_STATUS_TRANSITION: "That action is not allowed from the request's current status.",
+      INVALID_STATUS_TRANSITION: "That action is not allowed from the current status (only Available assets can be retired).",
       INVALID_ASSET_ID_FORMAT: "Asset IDs must look like AST-001.",
+      INVALID_ASSET_ID: "Asset IDs must look like AST-001.",
+      ASSET_NOT_FOUND: "That asset no longer exists; refresh the registry.",
       INVALID_REQUEST_ID_FORMAT: "Request IDs must look like REQ-001.",
     }[err.code];
     showMessage(`Error ${err.status || ""} ${err.code}${hint ? " — " + hint : ""}`.trim(), "error");
@@ -210,7 +212,7 @@
   function renderBanner(assets) {
     const held = assets.filter((a) => a.compliance_hold === "Active").map((a) => a.asset_id);
     const parts = [];
-    if (held.length) parts.push(`Compliance hold active on ${held.join(", ")}. Approve and provision are blocked for these assets.`);
+    if (held.length) parts.push(`Compliance hold active on ${held.join(", ")}. Approve, provision and retire are blocked for these assets.`);
     if (holdErrorMsg) parts.push(holdErrorMsg);
     banner.textContent = parts.length ? "⚠ " + parts.join(" ") : "";
     banner.hidden = parts.length === 0;
@@ -233,6 +235,7 @@
       holdTd.appendChild(badge);
       tr.appendChild(holdTd);
       const actTd = document.createElement("td");
+      actTd.className = "actions";
       const next = a.compliance_hold === "Active" ? "None" : "Active";
       actTd.appendChild(button(next === "Active" ? "Place hold" : "Clear hold", async () => {
         try {
@@ -242,6 +245,15 @@
           await refreshAll();
         } catch (err) { reportError(err); }
       }, { secondary: true, action: "toggle-hold" }));
+      if (a.status === "Available") {
+        actTd.appendChild(button("Retire", async () => {
+          try {
+            await api("POST", `/api/assets/${encodeURIComponent(a.asset_id)}/retire`, {});
+            showMessage(`Asset ${a.asset_id} retired.`, "success");
+            await refreshAll();
+          } catch (err) { reportError(err); await loadAudit().catch(() => {}); }
+        }, { action: "retire" }));
+      }
       tr.appendChild(actTd);
       tbody.appendChild(tr);
     });

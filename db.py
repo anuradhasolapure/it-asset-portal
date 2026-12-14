@@ -250,6 +250,39 @@ def transition_request(request_id: str, from_status: str, to_status: str,
         conn.close()
 
 
+# ---- Asset retirement (IHD-17) ----
+
+def retire_asset(asset_id: str) -> dict:
+    """Atomically move an asset Available -> Retired and append a zero-PII audit row.
+
+    The UPDATE is guarded on the expected state, so a concurrent change between the
+    read and the write cannot slip through; the audit insert shares the transaction.
+    """
+    conn = get_conn()
+    try:
+        with conn:
+            row = conn.execute("SELECT * FROM assets WHERE asset_id = ?", (asset_id,)).fetchone()
+            if row is None:
+                raise RequestError(404, "ASSET_NOT_FOUND")
+            if row["compliance_hold"] == "Active":
+                raise RequestError(409, "COMPLIANCE_HOLD_ACTIVE")
+            if row["status"] != "Available":
+                raise RequestError(409, "INVALID_STATUS_TRANSITION")
+            cur = conn.execute(
+                "UPDATE assets SET status = 'Retired', updated_at = ? "
+                "WHERE asset_id = ? AND status = 'Available' AND compliance_hold != 'Active'",
+                (now(), asset_id),
+            )
+            if cur.rowcount != 1:
+                raise RequestError(409, "INVALID_STATUS_TRANSITION")
+            write_audit(conn, "ASSET_RETIRED", "asset", asset_id,
+                        {"from": "Available", "to": "Retired"})
+            row = conn.execute("SELECT * FROM assets WHERE asset_id = ?", (asset_id,)).fetchone()
+            return dict(row)
+    finally:
+        conn.close()
+
+
 def recent_audit(limit: int = 100) -> list[dict]:
     conn = get_conn()
     try:
