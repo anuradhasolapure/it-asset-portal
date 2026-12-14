@@ -9,7 +9,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, ConfigDict, Field
 
 import db
-from pii_guard import PII_ERROR_CODE, body_contains_pii
+from pii_guard import PII_ERROR_CODE, body_contains_pii, contains_pii_text
 
 ASSET_ID_RE = re.compile(r"^AST-\d{3,}$")
 REQUEST_ID_RE = re.compile(r"^REQ-\d{3,}$")
@@ -19,12 +19,12 @@ templates = Jinja2Templates(directory=str(Path(__file__).resolve().parent / "tem
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI):
+async def lifespan_(_app: FastAPI):
     db.init_db()
     yield
 
 
-app = FastAPI(title="IT Asset & Ticket Portal", version=APP_VERSION, lifespan=lifespan)
+app = FastAPI(title="IT Asset & Ticket Portal", version=APP_VERSION, lifespan=lifespan_)
 
 
 class AssetCreate(BaseModel):
@@ -56,7 +56,7 @@ class RejectBody(BaseModel):
 
 def validate_asset_id(asset_id: str) -> None:
     if not ASSET_ID_RE.match(asset_id):
-        raise HTTPException(status_code=400, detail="INVALID_ASSET_ID_FORMAT")
+        raise HTTPException(status_code=400, detail="INVALID_ASSET_ID")
 
 
 def validate_request_id(request_id: str) -> None:
@@ -64,7 +64,7 @@ def validate_request_id(request_id: str) -> None:
         raise HTTPException(status_code=400, detail="INVALID_REQUEST_ID_FORMAT")
 
 
-@app.middleware("http")
+app.middleware("http")
 async def pii_guardrail(request: Request, call_next):
     """SOP-Asset-01: reject any payload carrying PII before it reaches handlers."""
     if request.method in {"POST", "PUT", "PATCH"} and body_contains_pii(await request.body()):
@@ -72,17 +72,18 @@ async def pii_guardrail(request: Request, call_next):
     return await call_next(request)
 
 
-@app.exception_handler(db.RequestError)
+app.exception_handler(db.RequestError)
 async def request_error_handler(_request: Request, exc: db.RequestError):
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.code})
 
 
-@app.get("/healthz")
+app.get("/healthz")
 def healthz():
     return {"status": "ok", "version": APP_VERSION}
 
 
-@app.get("/", response_class=HTMLResponse)
+
+app.get("/", response_class=HTMLResponse)
 def index(request: Request):
     return templates.TemplateResponse(
         request, "index.html",
@@ -90,12 +91,13 @@ def index(request: Request):
     )
 
 
-@app.get("/api/assets")
+app.get("/api/assets")
 def get_assets():
     return db.list_assets()
 
 
-@app.get("/api/assets/{asset_id}")
+
+app.get("/api/assets/{asset_id}")
 def get_asset(asset_id: str):
     validate_asset_id(asset_id)
     asset = db.get_asset(asset_id)
@@ -104,7 +106,7 @@ def get_asset(asset_id: str):
     return asset
 
 
-@app.post("/api/assets", status_code=201)
+app.post("/api/assets", status_code=201)
 def create_asset(payload: AssetCreate):
     validate_asset_id(payload.asset_id)
     created = db.create_asset(payload.model_dump())
@@ -113,7 +115,7 @@ def create_asset(payload: AssetCreate):
     return created
 
 
-@app.patch("/api/assets/{asset_id}")
+app.patch("/api/assets/{asset_id}")
 def update_asset(asset_id: str, payload: AssetUpdate):
     validate_asset_id(asset_id)
     changes = payload.model_dump(exclude_none=True)
@@ -125,19 +127,36 @@ def update_asset(asset_id: str, payload: AssetUpdate):
     return updated
 
 
-@app.post("/api/requests", status_code=201)
+app.post("/api/assets/{asset_id}/retire")
+def retire_asset(asset_id: str, request: Request, payload: dict | None = Body(default=None)):
+    """IHD-17: Retire an asset from Available → Retired with SOP-Asset-01 guardrails."""
+    validate_asset_id(asset_id)
+
+    # PII guardrail middleware scans bodies (including this endpoint).
+    # In addition, scan query parameters (if any) for PII. Avoid logging payload.
+    if any(contains_pii_text(str(v)) for _, v
+ in request.query_params.multi_items()):
+        raise HTTPException(status_code=400, detail=PII_ERROR_CODE)
+
+    return db.retire_asset(asset_id)
+
+
+
+app.post("/api/requests", status_code=201)
 def create_request(payload: RequestCreate):
     validate_request_id(payload.request_id)
     validate_asset_id(payload.asset_id)
     return db.create_request(payload.request_id, payload.asset_id, payload.justification)
 
 
-@app.get("/api/requests")
+
+app.get("/api/requests")
 def get_requests():
     return db.list_requests()
 
 
-@app.get("/api/requests/{request_id}")
+
+app.get("/api/requests/{request_id}")
 def get_request(request_id: str):
     validate_request_id(request_id)
     req = db.get_request(request_id)
@@ -146,25 +165,25 @@ def get_request(request_id: str):
     return req
 
 
-@app.post("/api/requests/{request_id}/approve")
+app.post("/api/requests/{request_id}/approve")
 def approve_request(request_id: str):
     validate_request_id(request_id)
     return db.transition_request(request_id, "Submitted", "Approved", check_hold=True)
 
 
-@app.post("/api/requests/{request_id}/reject")
+app.post("/api/requests/{request_id}/reject")
 def reject_request(request_id: str, payload: RejectBody | None = Body(default=None)):
     validate_request_id(request_id)
     reason = payload.reason if payload else None
     return db.transition_request(request_id, "Submitted", "Rejected", reason=reason)
 
 
-@app.post("/api/requests/{request_id}/provision")
+app.post("/api/requests/{request_id}/provision")
 def provision_request(request_id: str):
     validate_request_id(request_id)
     return db.transition_request(request_id, "Approved", "Provisioned", check_hold=True)
 
 
-@app.get("/api/audit")
+app.get("/api/audit")
 def get_audit(limit: int = Query(default=100, ge=1, le=1000)):
     return db.recent_audit(limit)
