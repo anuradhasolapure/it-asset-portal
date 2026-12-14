@@ -5,3 +5,6 @@ __pycache__/
 .pytest_cache/
 
 .claude/settings.local.json
+
+# Hook audit trail (written locally by .claude/hooks/*.py)
+logs/hook-audit.log

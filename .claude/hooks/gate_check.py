@@ -3,6 +3,7 @@ import os
 import re
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 BLOCKED_FILES = re.compile(r"(^|[\\/])(\.env.*|.*\.pem|.*\.key|secrets\..*|credentials\..*)$", re.I)
 PII_PATTERNS = [
@@ -28,6 +29,24 @@ def log_event(status: str, target: str, detail: str) -> None:
     with open("logs/hook-audit.log", "a", encoding="utf-8") as f:
         f.write(f"[{ts}] [PreToolUse] gate_check.py | Status: {status} | Target: '{target}' | Detail: {detail}\n")
 
+def normalize_path(raw_path: str) -> str:
+    """Return a repo-relative POSIX path so absolute Windows paths hit the same rules.
+
+    Paths outside the repo (or unresolvable) fall back to the slash-normalized input.
+    """
+    if not raw_path:
+        return ""
+    fallback = raw_path.replace("\\", "/")
+    if fallback.startswith("./"):
+        fallback = fallback[2:]
+    path = Path(raw_path)
+    if not path.is_absolute():
+        return fallback
+    try:
+        return path.resolve().relative_to(Path.cwd().resolve()).as_posix()
+    except (ValueError, OSError):
+        return fallback
+
 def is_approved(path: str) -> bool:
     return os.path.exists(path) and "status: Approved" in open(path, encoding="utf-8").read()
 
@@ -38,9 +57,7 @@ def main() -> int:
         return 0
     tool_input = payload.get("tool_input", {})
     raw_path = str(tool_input.get("file_path", ""))
-    norm = raw_path.replace("\\", "/")
-    if norm.startswith("./"):
-        norm = norm[2:]
+    norm = normalize_path(raw_path)
 
     if BLOCKED_FILES.search(raw_path):
         log_event("BLOCK", norm, "Protected secret/env path denied")

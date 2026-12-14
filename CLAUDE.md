@@ -12,7 +12,9 @@
 ## SOP-Asset-01 Guardrails
 - Zero PII stored, logged, or returned (DB rows, logs, responses, audit entries).
 - PII in a request payload -> HTTP 400 `{"detail": "PII_DETECTED"}`.
-- Malformed `asset_id` -> HTTP 400 `{"detail": "INVALID_ASSET_ID_FORMAT"}`.
+- Malformed `asset_id` -> HTTP 400. The code depends on the endpoint (don't unify without updating tests):
+  - `POST /api/assets/{asset_id}/retire` (IHD-17) -> `{"detail": "INVALID_ASSET_ID"}`, checked before any DB access.
+  - Legacy endpoints (`POST/GET/PATCH /api/assets...`, `POST /api/requests`) -> `{"detail": "INVALID_ASSET_ID_FORMAT"}`.
 - Keep the existing `PII_PATTERN` middleware; align its error code to `PII_DETECTED`.
 
 ## Lifecycle & Compliance Hold
@@ -22,6 +24,8 @@
 
 ## Audit & Doc Sync
 - Every mutation writes an append-only `audit_log` row (no UPDATE/DELETE on it).
+- Enforced by SQLite triggers `audit_log_no_update` / `audit_log_no_delete` in `db.py`, which
+  `RAISE(ABORT, 'audit_log is immutable')` (lowercase message; there is no `AUDIT_LOG_IMMUTABLE` code).
 - On Provisioned, emit a non-PII doc-sync audit event with `confluence_page_id: "655444"`.
 
 ## Testing
