@@ -1,9 +1,0 @@
-﻿{
-  "autoCompactThreshold": 400000,
-  "includeCoAuthoredBy": false,
-  "permissions": {
-    "allow": [
-      "Bash(uvicorn app:app *)"
-    ]
-  }
-}

@@ -1,1 +1,0 @@
-﻿Invoke `@it-portal-qa-and-review-lead` using `review-checklist`, `coding-standards`, and `sop-asset-01-guardrails` against `git diff main...HEAD` to write `docs/sdlc/05-code-review.md` (`status: Draft`).

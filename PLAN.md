@@ -1,5 +1,0 @@
-﻿| Slice | Jira Story | Target Files | Endpoints / DB Changes | Verification Command |
-|---|---|---|---|---|
-| 1 | IHD-14 | db.py, pii_guard.py, pp.py, 	ests/test_assets.py | **DB:** SQLite ssets (sset_id ^AST-\d{3,}$, compliance_hold None/Active) + udit_log. **API:** GET /api/assets, GET /api/assets/{asset_id}, POST /api/assets, PATCH /api/assets/{asset_id}; 400 INVALID_ASSET_ID_FORMAT, 400 PII_DETECTED. | pytest -q tests/test_assets.py |
-| 2 | IHD-15, IHD-16 | db.py, pp.py, 	ests/test_requests.py | **DB:** SQLite sset_requests (equest_id ^REQ-\d{3,}$, Submitted/Approved/Rejected/Provisioned). **API:** POST/GET /api/requests, /approve, /reject, /provision, GET /api/audit; 409 INVALID_STATUS_TRANSITION, 409 COMPLIANCE_HOLD_ACTIVE, doc-sync audit (confluence_page_id="655444"). | pytest -q tests/test_requests.py |
-| 3 | IHD-14..16 | 	emplates/index.html, pp.py, 	ests/test_e2e_ui.py | **UI/API:** Basic web UI for assets, request creation, approval/reject/provision controls, compliance-hold banner, client/server PII block, GET /healthz. | pytest -q --tb=short |

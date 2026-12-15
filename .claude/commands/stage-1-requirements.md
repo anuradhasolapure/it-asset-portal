@@ -1,1 +1,0 @@
-﻿Invoke `@it-portal-ba-analyst` using `requirements-elicitation` and `sop-asset-01-guardrails` to draft or verify `docs/sdlc/01-requirements.md` (`status: Draft`) for Jira Epic `IHD-13` (`IHD-14..16`).
